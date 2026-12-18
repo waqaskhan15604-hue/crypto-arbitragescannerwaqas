@@ -1,0 +1,9 @@
+{
+  "name": "ArbScope Pro Scanner",
+  "short_name": "ArbScope",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080d18",
+  "theme_color": "#080d18",
+  "icons": []
+}

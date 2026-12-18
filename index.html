@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18"><title>ArbScope Pro — Spot Arbitrage Scanner</title>
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="logo">A</div><div><b>ARBSCOPE <span>PRO</span></b><small>SPOT ARBITRAGE TERMINAL</small></div></div>
+ <div class="status"><i id="statusDot"></i><span id="statusText">Connecting…</span></div>
+</header>
+<main>
+ <section class="hero">
+  <div><div class="eyebrow">CROSS-EXCHANGE MARKET SCANNER</div><h1>Find the spread.<br><em>Verify the edge.</em></h1><p>Public spot-market data from Binance, MEXC and Bitget. Scanner only — no trading or API keys.</p></div>
+  <div class="heroMark">↗</div>
+ </section>
+ <section class="stats">
+  <article><small>MARKETS MATCHED</small><strong id="matched">—</strong><span>USDT spot pairs</span></article>
+  <article><small>OPPORTUNITIES</small><strong id="opps">—</strong><span>At your spread filter</span></article>
+  <article><small>BEST GROSS SPREAD</small><strong id="best">—</strong><span id="bestPair">Waiting for data</span></article>
+  <article><small>LAST UPDATE</small><strong id="updated">—</strong><span id="latency">Auto refresh: 10s</span></article>
+ </section>
+ <section class="panel controls">
+  <div class="sectionHead"><div><div class="eyebrow">SCANNER CONTROLS</div><h2>Opportunity filters</h2></div><button id="refresh" class="primary">↻ Refresh now</button></div>
+  <div class="filters">
+   <label>Minimum gross spread (bps)<input id="minSpread" type="number" min="0" step="10" value="100"></label>
+   <label>Minimum 24h quote volume (USDT)<input id="minVolume" type="number" min="0" step="10000" value="50000"></label>
+   <label>Trade size estimate (USDT)<input id="tradeSize" type="number" min="1" step="10" value="100"></label>
+   <label>Search coin<input id="search" type="search" placeholder="e.g. BTC, XRP, PEPE"></label>
+  </div>
+  <div class="feeGrid">
+   <label>Binance taker fee %<input id="feeBinance" type="number" min="0" step="0.01" value="0.10"></label>
+   <label>MEXC taker fee %<input id="feeMexc" type="number" min="0" step="0.01" value="0.10"></label>
+   <label>Bitget taker fee %<input id="feeBitget" type="number" min="0" step="0.01" value="0.10"></label>
+  </div>
+  <div class="note">100 bps = 1.00%. Fees are editable estimates; use your account's actual fee tier. Gross spread is not guaranteed profit.</div>
+ </section>
+ <section class="panel">
+  <div class="sectionHead"><div><div class="eyebrow">LIVE MARKET SCAN</div><h2>Arbitrage opportunities</h2></div><div class="tableMeta" id="resultCount">0 results</div></div>
+  <div class="tableWrap"><table><thead><tr><th>COIN</th><th>BUY ON</th><th>BUY ASK</th><th>SELL ON</th><th>SELL BID</th><th>GROSS</th><th>EST. NET*</th><th>24H VOL</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="9" class="empty">Waiting for exchange data…</td></tr></tbody></table></div>
+  <div class="footnote">*Estimated net subtracts configured taker fees only. It does not include order-book slippage, withdrawal fees, transfer delays, taxes, or execution risk. Prices are ticker best bid/ask snapshots and can change instantly.</div>
+ </section>
+ <section class="panel detail" id="detail">
+  <div class="sectionHead"><div><div class="eyebrow">DEPTH CHECK</div><h2>Order-book verification</h2></div><span class="pill">Select a row</span></div>
+  <p class="muted">Tap “Check depth” on an opportunity to inspect available bid/ask liquidity for the selected pair and estimate execution impact for your trade size.</p>
+  <div id="depthContent"></div>
+ </section>
+ <section class="panel">
+  <div class="sectionHead"><div><div class="eyebrow">CONNECTIONS</div><h2>Exchange data status</h2></div></div>
+  <div class="exchangeGrid" id="exchangeStatus">
+   <div class="exchange"><b>BINANCE</b><span class="state">Not checked</span></div><div class="exchange"><b>MEXC</b><span class="state">Not checked</span></div><div class="exchange"><b>BITGET</b><span class="state">Not checked</span></div>
+  </div>
+  <p class="footnote">This browser-only build calls public exchange endpoints directly. Some networks, browsers or hosting environments may block cross-origin requests. If an exchange fails, its status will show the error; a small server-side proxy may be needed.</p>
+ </section>
+ <footer>ARBSCOPE PRO <span>•</span> MARKET DATA ONLY <span>•</span> NO ORDERS PLACED</footer>
+</main>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
