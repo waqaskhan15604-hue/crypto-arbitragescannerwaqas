@@ -1,19 +1,19 @@
 const $=id=>document.getElementById(id);
 const EX=[
- {id:'Binance',fee:'feeBinance',ticker:'https://api.binance.com/api/v3/ticker/bookTicker',volume:'https://api.binance.com/api/v3/ticker/24hr',depth:s=>`https://api.binance.com/api/v3/depth?symbol=${s}&limit=20`},
+ {id:'Binance',fee:'feeBinance',ticker:'https://data-api.binance.vision/api/v3/ticker/bookTicker',volume:'https://data-api.binance.vision/api/v3/ticker/24hr',depth:s=>`https://data-api.binance.vision/api/v3/depth?symbol=${s}&limit=20`},
  {id:'MEXC',fee:'feeMexc',ticker:'https://api.mexc.com/api/v3/ticker/bookTicker',volume:'https://api.mexc.com/api/v3/ticker/24hr',depth:s=>`https://api.mexc.com/api/v3/depth?symbol=${s}&limit=20`},
- {id:'Bitget',fee:'feeBitget',ticker:'https://api.bitget.com/api/v2/spot/market/tickers? ಅನುsymbol=USDT'.replace(' ಅನು',''),volume:null,depth:s=>`https://api.bitget.com/api/v2/spot/market/orderbook?symbol=${s}&type=step0&limit=20`}
+ {id:'Bitget',fee:'feeBitget',ticker:'https://api.bitget.com/api/v3/market/tickers?category=SPOT',volume:null,depth:s=>`https://api.bitget.com/api/v3/market/orderbook?category=SPOT&symbol=${s}&limit=20`}
 ];
 let books={}, lastData={}, busy=false, selected=null;
 const fmt=(n,d=6)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
 const sym=(s)=>s.replace(/[-_]/g,'').toUpperCase();
 const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
-async function get(url,timeout=12000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error(`HTTP ${r.status}`);return await r.json()}finally{clearTimeout(t)}}
+async function get(url,timeout=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error(`HTTP ${r.status}`);return await r.json()}finally{clearTimeout(t)}}
 function setExchange(id,ok,msg='Connected'){const el=[...$('exchangeStatus').children].find(x=>x.querySelector('b').textContent===id.toUpperCase());if(el){const s=el.querySelector('.state');s.textContent=msg;s.className='state '+(ok?'ok':'bad')}}
 function fee(id){return Math.max(0,num($(EX.find(x=>x.id===id).fee).value))/100}
 function parse(ex,data){
  let arr=[];
- if(ex.id==='Bitget'){if(data.code!=='00000')throw Error(data.msg||'API error');arr=data.data||[];return arr.map(x=>({symbol:sym(x.symbol),bid:num(x.bidPr),ask:num(x.askPr),bidQty:num(x.bidSz),askQty:num(x.askSz),volume:num(x.usdtVolume||x.usdtVol||x.quoteVolume)})).filter(x=>x.symbol.endsWith('USDT')&&x.bid>0&&x.ask>0)}
+ if(ex.id==='Bitget'){if(data.code!=='00000')throw Error(data.msg||'API error');arr=data.data||[];return arr.map(x=>({symbol:sym(x.symbol),bid:num(x.bid1Price),ask:num(x.ask1Price),bidQty:num(x.bid1Size),askQty:num(x.ask1Size),volume:num(x.turnover24h)})).filter(x=>x.symbol.endsWith('USDT')&&x.bid>0&&x.ask>0)}
  if(!Array.isArray(data))throw Error('Unexpected response');
  let volMap={};
  if(ex.id!=='Binance'){} 
@@ -77,7 +77,7 @@ async function checkDepth(x){
   const parseDepth=(ex,d,side)=>{
    let data=ex.id==='Bitget'?d.data:d;
    if(ex.id==='Bitget'&&d.code!=='00000')throw Error(d.msg||'Depth API error');
-   const levels=data[side==='asks'?'asks':'bids']||[];
+   const levels=ex.id==='Bitget'?(data[side==='asks'?'a':'b']||[]):(data[side==='asks'?'asks':'bids']||[]);
    return levels.map(v=>({price:num(v[0]),qty:num(v[1])})).filter(v=>v.price>0&&v.qty>0);
   };
   const asks=parseDepth(buyEx,buyRaw,'asks'),bids=parseDepth(sellEx,sellRaw,'bids');
